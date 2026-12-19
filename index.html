@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Web Player</title>
+<style>
+  body { font-family: sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .player { width: 100%; max-width: 400px; background: #1e1e1e; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+  .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+  button { background: #1db954; border: none; padding: 10px 15px; color: #fff; font-weight: bold; border-radius: 5px; cursor: pointer; }
+  input[type="range"] { width: 100%; margin: 15px 0; }
+  ul { list-style: none; padding: 0; width: 100%; max-width: 400px; margin-top: 20px; }
+  li { background: #1e1e1e; padding: 10px; margin-bottom: 5px; border-radius: 5px; cursor: pointer; }
+  li:hover { background: #2a2a2a; }
+</style>
+</head>
+<body>
+
+<div class="player">
+  <h2 id="title">कोई गाना नहीं चल रहा</h2>
+  <audio id="audio" controls></audio>
+  <div class="controls">
+    <button onclick="prevTrack()">पिछला</button>
+    <button onclick="togglePlay()" id="playBtn">प्ले</button>
+    <button onclick="nextTrack()">अगला</button>
+  </div>
+  <input type="range" id="volume" min="0" max="1" step="0.1" value="1" onchange="setVolume(this.value)">
+</div>
+
+<h3>मेरी प्लेलिस्ट (URL जोड़ें)</h3>
+<input type="text" id="urlInput" placeholder="MP3 डायरेक्ट लिंक यहाँ डालें..." style="width: 100%; padding: 8px; margin-bottom: 10px;">
+<button onclick="addTrack()">गाना जोड़ें</button>
+
+<ul id="playlist"></ul>
+
+<script>
+  let playlist = JSON.parse(localStorage.getItem('my_playlist')) || [
+    { title: "Song 1", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+    { title: "Song 2", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
+  ];
+
+  let currentIndex = 0;
+  const audio = document.getElementById('audio');
+
+  function loadTrack(index) {
+    if (playlist[index]) {
+      audio.src = playlist[index].url;
+      document.getElementById('title').innerText = playlist[index].title;
+    }
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      document.getElementById('playBtn').innerText = "पॉज़";
+    } else {
+      audio.pause();
+      document.getElementById('playBtn').innerText = "प्ले";
+    }
+  }
+
+  function nextTrack() {
+    currentIndex = (currentIndex + 1) % playlist.length;
+    loadTrack(currentIndex);
+    audio.play();
+  }
+
+  function prevTrack() {
+    currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+    loadTrack(currentIndex);
+    audio.play();
+  }
+
+  function setVolume(val) { audio.volume = val; }
+
+  function addTrack() {
+    const url = document.getElementById('urlInput').value;
+    if (url) {
+      playlist.push({ title: "नया गाना " + (playlist.length + 1), url: url });
+      localStorage.setItem('my_playlist', JSON.stringify(playlist));
+      renderPlaylist();
+      document.getElementById('urlInput').value = '';
+    }
+  }
+
+  function renderPlaylist() {
+    const list = document.getElementById('playlist');
+    list.innerHTML = '';
+    playlist.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.innerText = item.title;
+      li.onclick = () => { currentIndex = index; loadTrack(index); audio.play(); };
+      list.appendChild(li);
+    });
+  }
+
+  loadTrack(0);
+  renderPlaylist();
+</script>
+
+</body>
+</html>
